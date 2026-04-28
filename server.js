@@ -10,10 +10,34 @@ const app = express();
 app.use(cors());
 
 // ✅ Home route
-app.get("/", (req, res) => {
-    res.send("Max Downloader Backend Running 🚀");
-});
+const archiver = require("archiver");
 
+app.get("/download-all", async (req, res) => {
+    const urls = req.query.urls;
+
+    if (!urls) return res.send("No images");
+
+    const imageUrls = JSON.parse(urls);
+
+    res.setHeader("Content-Type", "application/zip");
+    res.setHeader("Content-Disposition", "attachment; filename=images.zip");
+
+    const archive = archiver("zip");
+    archive.pipe(res);
+
+    for (let i = 0; i < imageUrls.length; i++) {
+        try {
+            const response = await axios.get(imageUrls[i], {
+                responseType: "arraybuffer",
+                headers: { "User-Agent": "Mozilla/5.0" }
+            });
+
+            archive.append(response.data, { name: `image_${i}.jpg` });
+        } catch {}
+    }
+
+    archive.finalize();
+});
 
 // ==========================
 // ✅ DOWNLOAD IMAGE (STRONG)
