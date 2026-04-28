@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Max Photo Downloader</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin:0;
+    font-family: Arial;
+    background: linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+    text-align:center;
+}
+.container {
+    margin-top:60px;
+}
+input {
+    width:80%;
+    max-width:400px;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+}
+button {
+    padding:12px 20px;
+    margin:10px;
+    border:none;
+    border-radius:10px;
+    background:#22c55e;
+    font-weight:bold;
+    cursor:pointer;
+}
+.grid {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+.card {
+    background:#1e293b;
+    margin:10px;
+    padding:10px;
+    border-radius:10px;
+}
+img {
+    width:150px;
+    border-radius:10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+<h1>🔥 Max Photo Downloader</h1>
+
+<input id="url" placeholder="Paste Image or Website URL">
+<br>
+
+<button onclick="download()">Download Image</button> <button onclick="extract()">Extract Images</button>
+
+<div class="grid" id="result"></div>
+</div>
+
+<script>
+const API = "http://localhost:3000";
+
+function download() {
+    let url = document.getElementById("url").value;
+    window.open(API + "/download?url=" + encodeURIComponent(url));
+}
+
+async function extract() {
+    let url = document.getElementById("url").value;
+
+    let res = await fetch(API + "/extract?url=" + encodeURIComponent(url));
+    let data = await res.json();
+
+    let html = "";
+
+    data.forEach(img => {
+        html += `
+        <div class="card">
+            <img src="${img}">
+            <br>
+            <a href="${API}/download?url=${encodeURIComponent(img)}">
+                <button>Download</button>
+            </a>
+        </div>`;
+    });
+
+    document.getElementById("result").innerHTML = html;
+}
+</script>
+
+</body>
+</html>
